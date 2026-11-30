@@ -54,6 +54,7 @@ export function WeeklyRankingPage({ title, year, week, prev, next }: WeeklyRanki
       perPage: config.pagination.entriesPerPage,
       apiLimit: WEEKLY_RANKING_LIMIT,
       resetDeps: [year, week],
+      singleFetch: true,
       staleTime: rankingsQueryOptions.staleTime,
     })
 

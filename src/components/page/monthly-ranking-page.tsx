@@ -54,6 +54,7 @@ export function MonthlyRankingPage({ title, year, month, prev, next }: MonthlyRa
       perPage: config.pagination.entriesPerPage,
       apiLimit: MONTHLY_RANKING_LIMIT,
       resetDeps: [year, month],
+      singleFetch: true,
       staleTime: rankingsQueryOptions.staleTime,
     })
 

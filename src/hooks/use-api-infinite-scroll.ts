@@ -19,6 +19,8 @@ type UseApiInfiniteScrollOptions<TEntry> = {
   filterEntries?: (entries: TEntry[]) => TEntry[]
   /** 絞り込み条件が有効か。有効時は自動の追加取得を行わない */
   isFiltered?: boolean
+  /** 初回取得分だけを表示し、追加取得しない */
+  singleFetch?: boolean
 }
 
 type UseApiInfiniteScrollReturn<TEntry> = {
@@ -50,7 +52,8 @@ export function useApiInfiniteScroll<TEntry = RankingEntry>({
   staleTime,
   filterEntries,
   isFiltered = false,
-}: UseApiInfiniteScrollOptions<TEntry>): UseApiInfiniteScrollReturn<TEntry> {
+  singleFetch = false,
+}:UseApiInfiniteScrollOptions<TEntry>): UseApiInfiniteScrollReturn<TEntry> {
   const [displayedCount, setDisplayedCount] = useState(perPage)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
@@ -67,6 +70,7 @@ export function useApiInfiniteScroll<TEntry = RankingEntry>({
       queryKey,
       queryFn: ({ pageParam = 0 }) => queryFn({ pageParam }),
       getNextPageParam: (lastPage, pages) => {
+        if (singleFetch) return undefined
         const currentOffset = pages.length * apiLimit
         return currentOffset < lastPage.total ? currentOffset : undefined
       },
@@ -94,19 +98,14 @@ export function useApiInfiniteScroll<TEntry = RankingEntry>({
     setDisplayedCount(perPage)
   }, [...resetDeps, perPage])
 
-  // Auto-fetch next page when approaching the end of fetched data
+  // Auto-fetch next page once all fetched entries are displayed
   useEffect(() => {
     if (isManualFetch || !hasMoreToFetch || isFetchingNextPage) return
 
-    const remainingItems = totalFetched - displayedCount
-    // Only fetch next page if we've displayed at least apiLimit items
-    // and remaining items are low
-    if (displayedCount >= apiLimit && remainingItems <= perPage && remainingItems > 0) {
+    if (displayedCount >= totalFetched) {
       console.debug('[useApiInfiniteScroll] Auto-fetching next page', {
         totalFetched,
         displayedCount,
-        remainingItems,
-        apiLimit,
       })
       fetchNextPage()
     }
@@ -117,8 +116,6 @@ export function useApiInfiniteScroll<TEntry = RankingEntry>({
     hasMoreToFetch,
     isFetchingNextPage,
     fetchNextPage,
-    perPage,
-    apiLimit,
   ])
 
   // Infinite scroll observer for incrementing displayed count

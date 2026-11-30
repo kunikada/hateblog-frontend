@@ -52,6 +52,7 @@ export function YearlyRankingPage({ title, year, prev, next }: YearlyRankingPage
       perPage: config.pagination.entriesPerPage,
       apiLimit: YEARLY_RANKING_LIMIT,
       resetDeps: [year],
+      singleFetch: true,
       staleTime: rankingsQueryOptions.staleTime,
     })
 
